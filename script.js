@@ -1,23 +1,33 @@
 document.getElementById("diagnosisForm").addEventListener("submit", function(e) {
   e.preventDefault();
-  const answers = Array.from(document.querySelectorAll("input[type=radio]:checked")).map(a => a.value);
+
+  const answers = [];
+  for (let i = 1; i <= 10; i++) {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    if (selected) answers.push(selected.value);
+  }
+
+  if (answers.length < 10) {
+    document.getElementById("result").innerHTML = "<p class='error'>すべての質問に答えてください。</p>";
+    return;
+  }
+
   const counts = { A: 0, B: 0, C: 0, D: 0 };
-  answers.forEach(a => counts[a]++);
-  const maxType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-  const types = {
-    A: "演出型",
-    B: "空間支配型",
-    C: "身体表現型",
-    D: "思想象徴型"
+  answers.forEach(val => counts[val]++);
+
+  const maxType = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+
+  const resultMessages = {
+    A: "🎭 あなたは演出型AV女優思想タイプ。物語と演技で空間を支配する戦略家。",
+    B: "🏛️ あなたは空間支配型AV女優思想タイプ。構造と配置で魅せる設計者。",
+    C: "💃 あなたは身体表現型AV女優思想タイプ。肉体で語る芸術家。",
+    D: "🧠 あなたは思想象徴型AV女優思想タイプ。存在そのものが作品となる哲学者。"
   };
-  const messages = {
-    A: "あなたは演出型。視線と構成で空間を支配する思想の持ち主です。",
-    B: "あなたは空間支配型。空間そのものを思想で動かす力があります。",
-    C: "あなたは身体表現型。身体で思想を語る表現者です。",
-    D: "あなたは思想象徴型。存在そのものが思想の象徴です。"
-  };
+
   document.getElementById("result").innerHTML = `
-    <p>${messages[maxType]}</p>
-    <p><a href="https://example.com/your-template">おすすめテンプレはこちら</a></p>
+    <div class="result-box">
+      <h3>診断結果</h3>
+      <p>${resultMessages[maxType]}</p>
+    </div>
   `;
 });
